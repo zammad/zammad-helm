@@ -142,7 +142,12 @@ I, [2024-01-24T11:06:14.627896#168-5980]  INFO -- : storage remove '/opt/zammad/
 Passwords for PostgreSQL, Redis and an external Elasticsearch can be read from existing Kubernetes Secrets
 (`secrets.<service>.useExisting`, `secretName`, `secretKey`). Usernames can be read from the same Secret by
 additionally setting `secretUserKey` to the key holding the username. This is useful if credentials are generated
-and rotated by an external secret manager such as OpenBao or HashiCorp Vault.
+and rotated by an external secret manager such as OpenBao or HashiCorp Vault. Credentials are read from the Secrets only
+when a pod starts, so if they are updated externally, the pods need to be restarted.
+
+> [!IMPORTANT]
+> If `secretsUserKey` is used, ACL and user rotation also needs to be managed externally. For example redis chart
+> creates ACL for the default user.
 
 ```yaml
 secrets:
@@ -175,7 +180,8 @@ Usernames and passwords must not contain characters that require URL encoding, a
 `REDIS_URL` (see [#251](https://github.com/zammad/zammad-helm/issues/251)).
 
 When the bundled PostgreSQL (`zammadConfig.postgresql.enabled: true`) is used, its subchart still creates the
-database user from `postgres.auth.username`. A username read from a secret therefore has to match that value.
+database user from `postgres.auth.username`. We therefore recommend not to set `secretUserKey` in this case. If you do,
+the username in the Secret has to match that value.
 
 ### Redis Sentinel
 
