@@ -146,6 +146,13 @@ and rotated by an external secret manager such as OpenBao or HashiCorp Vault. Cr
 when a pod starts, so if they are updated externally, the pods need to be restarted.
 
 > [!IMPORTANT]
+> Restarting the pods is sufficient for PostgreSQL and Redis only. The Elasticsearch credentials are stored in
+> Zammad's settings (`es_user`/`es_password`) by the init job, and are not refreshed when a pod restarts. After
+> rotating an Elasticsearch Secret, run a fresh init job (for example with `helm upgrade`, which creates a new
+> `<release>-init-<revision>` job) so that the new credentials are saved. Otherwise search keeps using the old,
+> revoked credentials.
+
+> [!IMPORTANT]
 > If `secretsUserKey` is used, ACL and user rotation also needs to be managed externally. For example redis chart
 > creates ACL for the default user.
 
@@ -179,9 +186,10 @@ The bundled ECK Elasticsearch always uses the `elastic` user.
 Usernames and passwords must not contain characters that require URL encoding, as they are used in URLs like
 `REDIS_URL` (see [#251](https://github.com/zammad/zammad-helm/issues/251)).
 
-When the bundled PostgreSQL (`zammadConfig.postgresql.enabled: true`) is used, its subchart still creates the
-database user from `postgres.auth.username`. We therefore recommend not to set `secretUserKey` in this case. If you do,
-the username in the Secret has to match that value.
+When the bundled PostgreSQL (`zammadConfig.postgresql.enabled: true`) is used, its subchart creates the database
+user itself. We therefore recommend not to set `secretUserKey` in this case. If you do, the username in the Secret
+has to match the role that Zammad connects with: `postgres.auth.username` by default, or `postgres.customUser.name`
+if a custom user is configured (also when its credentials come from an existing Secret).
 
 ### Redis Sentinel
 
