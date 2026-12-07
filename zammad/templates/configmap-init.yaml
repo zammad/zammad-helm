@@ -70,7 +70,14 @@ data:
     ELASTICSEARCH_URL={{ .Values.zammadConfig.elasticsearch.schema }}://{{ include "zammad.elasticsearchHost" . }}:{{ .Values.zammadConfig.elasticsearch.port }}
     bundle exec rails r "Setting.set('es_url', '${ELASTICSEARCH_URL}')"
 
-    export ELASTICSEARCH_USER=${ELASTICSEARCH_USER:-{{ include "zammad.elasticsearchUser" . }}}
+  {{- if and (not .Values.zammadConfig.elasticsearch.enabled) .Values.secrets.elasticsearch.useExisting .Values.secrets.elasticsearch.secretUserKey }}
+    if [ -z "${ELASTICSEARCH_USER}" ]; then
+        echo "ERROR: the key '{{ .Values.secrets.elasticsearch.secretUserKey }}' of secret '{{ include "zammad.elasticsearchSecretName" . }}' is empty, but it must contain the Elasticsearch username that belongs to the password in the same secret." >&2
+        exit 1
+    fi
+  {{- else }}
+    export ELASTICSEARCH_USER={{ include "zammad.elasticsearchUser" . | quote }}
+  {{- end }}
     if [ -n "${ELASTICSEARCH_USER}" ] && [ -n "${ELASTICSEARCH_PASSWORD}" ]; then
         bundle exec rails r "Setting.set('es_user', ENV['ELASTICSEARCH_USER']); Setting.set('es_password', ENV['ELASTICSEARCH_PASSWORD'])"
     fi

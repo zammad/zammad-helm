@@ -153,7 +153,7 @@ when a pod starts, so if they are updated externally, the pods need to be restar
 > revoked credentials.
 
 > [!IMPORTANT]
-> If `secretsUserKey` is used, ACL and user rotation also needs to be managed externally. For example redis chart
+> If `secrets.redis.secretUserKey` is used, ACL and user rotation also needs to be managed externally. For example redis chart
 > creates ACL for the default user.
 
 ```yaml
