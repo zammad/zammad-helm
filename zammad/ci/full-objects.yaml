@@ -12,6 +12,8 @@ type: Opaque
 apiVersion: v1
 data:
   redis-password: cmVkaXM=
+  # The bundled Redis has no ACL users besides "default".
+  redis-username: ZGVmYXVsdA==
 kind: Secret
 metadata:
   name: redis-existing-secret
@@ -21,6 +23,8 @@ type: Opaque
 apiVersion: v1
 data:
   postgresql-password: emFtbWFk
+  # Must match postgres.auth.username.
+  postgresql-username: emFtbWFk
 kind: Secret
 metadata:
   name: postgresql-existing-secret

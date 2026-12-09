@@ -11,14 +11,17 @@ secrets:
     useExisting: true
     secretKey: postgresql-password
     secretName: postgresql-existing-secret
+    secretUserKey: postgresql-username
   redis:
     useExisting: true
     secretKey: redis-password
     secretName: redis-existing-secret
+    secretUserKey: redis-username
     sentinel:
       useExisting: true
       secretKey: redis-password
       secretName: redis-existing-secret
+      secretUserKey: redis-username
 
 autoWizard:
   enabled: true

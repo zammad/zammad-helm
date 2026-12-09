@@ -137,6 +137,59 @@ I, [2024-01-24T11:06:14.566513#168-5980]  INFO -- : Moved file dbaa01dd0df3a33bc
 I, [2024-01-24T11:06:14.627896#168-5980]  INFO -- : storage remove '/opt/zammad/storage/fs/e81f/fb09/c5a26/f2081/f93401a/cbe8fff/9983e56c86fccb48d17a2eb1e5900b5b'
 ```
 
+### Using Existing Secrets for Credentials
+
+Passwords for PostgreSQL, Redis and an external Elasticsearch can be read from existing Kubernetes Secrets
+(`secrets.<service>.useExisting`, `secretName`, `secretKey`). Usernames can be read from the same Secret by
+additionally setting `secretUserKey` to the key holding the username. This is useful if credentials are generated
+and rotated by an external secret manager such as OpenBao or HashiCorp Vault. Credentials are read from the Secrets only
+when a pod starts, so if they are updated externally, the pods need to be restarted.
+
+> [!IMPORTANT]
+> Restarting the pods is sufficient for PostgreSQL and Redis only. The Elasticsearch credentials are stored in
+> Zammad's settings (`es_user`/`es_password`) by the init job, and are not refreshed when a pod restarts. After
+> rotating an Elasticsearch Secret, run a fresh init job (for example with `helm upgrade`, which creates a new
+> `<release>-init-<revision>` job) so that the new credentials are saved. Otherwise search keeps using the old,
+> revoked credentials.
+
+If `secrets.redis.secretUserKey` is used, the Redis ACL users and their rotation must be managed externally.
+The bundled Redis subchart only creates the `default` user.
+
+```yaml
+secrets:
+  postgresql:
+    useExisting: true
+    secretName: my-postgresql-credentials
+    secretKey: password
+    secretUserKey: username
+  redis:
+    useExisting: true
+    secretName: my-redis-credentials
+    secretKey: password
+    secretUserKey: username
+    sentinel: # only relevant when Redis Sentinel is used
+      useExisting: true
+      secretName: my-redis-sentinel-credentials
+      secretKey: password
+      secretUserKey: username
+  elasticsearch: # only used for an external Elasticsearch
+    useExisting: true
+    secretName: my-elasticsearch-credentials
+    secretKey: password
+    secretUserKey: username
+```
+
+If `secretUserKey` is empty (the default) or `useExisting` is `false`, the username from `zammadConfig.*` is used.
+The bundled ECK Elasticsearch always uses the `elastic` user.
+
+Usernames and passwords must not contain characters that require URL encoding, as they are used in URLs like
+`REDIS_URL` (see [#251](https://github.com/zammad/zammad-helm/issues/251)).
+
+When the bundled PostgreSQL (`zammadConfig.postgresql.enabled: true`) is used, its subchart creates the database
+user itself. We therefore recommend not to set `secretUserKey` in this case. If you do, the username in the Secret
+has to match the role that Zammad connects with: `postgres.auth.username` by default, or `postgres.customUser.name`
+if a custom user is configured (also when its credentials come from an existing Secret).
+
 ### Redis Sentinel
 
 The chart can talk to Redis through Sentinel instead of a direct connection, either using the bundled Redis subchart or an external Redis/Sentinel setup.
