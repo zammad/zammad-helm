@@ -152,9 +152,8 @@ when a pod starts, so if they are updated externally, the pods need to be restar
 > `<release>-init-<revision>` job) so that the new credentials are saved. Otherwise search keeps using the old,
 > revoked credentials.
 
-> [!IMPORTANT]
-> If `secrets.redis.secretUserKey` is used, ACL and user rotation also needs to be managed externally. For example redis chart
-> creates ACL for the default user.
+If `secrets.redis.secretUserKey` is used, the Redis ACL users and their rotation must be managed externally.
+The bundled Redis subchart only creates the `default` user.
 
 ```yaml
 secrets:
