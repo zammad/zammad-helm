@@ -570,7 +570,7 @@ zammadConfig:
       enabled: true
       image:
         repository: alpine
-        tag: "3.25.0"
+        tag: "3.25.1"
         pullPolicy: IfNotPresent
       command:
         - /bin/sh
@@ -675,7 +675,7 @@ zammadConfig:
     connection:
       image:
         repository: alpine
-        tag: "3.25.0"
+        tag: "3.25.1"
         pullPolicy: IfNotPresent
       resources: {}
         # requests:
