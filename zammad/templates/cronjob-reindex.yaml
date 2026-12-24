@@ -31,7 +31,7 @@ spec:
             {{- toYaml . | nindent 12}}
             {{- end }}
         spec:
-          {{- include "zammad.podSpec" . | nindent 10 }}
+          {{- include "zammad.podSpec" (merge (dict "podSpec" .Values.zammadConfig.cronJob.reindex.podSpec) .) | nindent 10 }}
           {{- with .Values.zammadConfig.cronJob.reindex.podSpec }}
           {{- toYaml . | nindent 10}}
           {{- end }}
