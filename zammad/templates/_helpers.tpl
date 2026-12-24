@@ -485,7 +485,7 @@ imagePullSecrets:
   {{- toYaml . | nindent 2 }}
 {{- end }}
 {{- if or .Values.serviceAccount.create .Values.serviceAccount.name }}
-serviceAccountName: {{ include "zammad.serviceAccountName" . }}
+serviceAccountName: {{ include "zammad.serviceAccountName" . | quote }}
 {{- end }}
 {{- with .Values.nodeSelector }}
 nodeSelector:
