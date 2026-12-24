@@ -485,7 +485,7 @@ A job passes its own podSpec, because its serviceAccountName replaces the shared
 imagePullSecrets:
   {{- toYaml . | nindent 2 }}
 {{- end }}
-{{- if and (or .Values.serviceAccount.create .Values.serviceAccount.name) (not (.podSpec).serviceAccountName) }}
+{{- if and (or .Values.serviceAccount.create .Values.serviceAccount.name) (not (hasKey (.podSpec | default dict) "serviceAccountName")) }}
 serviceAccountName: {{ include "zammad.serviceAccountName" . | quote }}
 {{- end }}
 {{- with .Values.nodeSelector }}
