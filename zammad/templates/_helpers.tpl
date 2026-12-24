@@ -484,7 +484,7 @@ shared configuration for Zammad Pods
 imagePullSecrets:
   {{- toYaml . | nindent 2 }}
 {{- end }}
-{{- if .Values.serviceAccount.create }}
+{{- if or .Values.serviceAccount.create .Values.serviceAccount.name }}
 serviceAccountName: {{ include "zammad.serviceAccountName" . }}
 {{- end }}
 {{- with .Values.nodeSelector }}
