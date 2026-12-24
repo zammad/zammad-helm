@@ -478,13 +478,14 @@ volumes for the Zammad Rails stack
 
 {{/*
 shared configuration for Zammad Pods
+A job passes its own podSpec, because its serviceAccountName replaces the shared one.
 */}}
 {{- define "zammad.podSpec" -}}
 {{- with .Values.image.imagePullSecrets }}
 imagePullSecrets:
   {{- toYaml . | nindent 2 }}
 {{- end }}
-{{- if or .Values.serviceAccount.create .Values.serviceAccount.name }}
+{{- if and (or .Values.serviceAccount.create .Values.serviceAccount.name) (not (.podSpec).serviceAccountName) }}
 serviceAccountName: {{ include "zammad.serviceAccountName" . | quote }}
 {{- end }}
 {{- with .Values.nodeSelector }}
