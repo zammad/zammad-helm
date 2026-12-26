@@ -321,6 +321,10 @@ of the container that runs it: `zammadConfig.initContainers.elasticsearch.resour
 you hit this, pass `--force-conflicts` to `helm upgrade` - see
 [HIP-0023](https://helm.sh/community/hips/hip-0023/#conflicts-and-forcing).
 
+**Service account:** since 22.3.4 the pods also use `serviceAccount.name` when `serviceAccount.create` is `false`;
+before, the name was ignored. If you set a name, create that service account before the upgrade or clear the name,
+otherwise Kubernetes cannot create the new pods.
+
 ### From Chart Version 21.x to 22.0.0
 
 The chart's nginx now clears the same request headers as the nginx configuration shipped with Zammad:
